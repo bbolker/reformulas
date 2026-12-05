@@ -17,7 +17,8 @@ format_sdvar <- function(reStdDev, use.c = "Std.Dev.", formatter=format,
     res <- c(res, list(`Std.Dev.`=formatter(unlist(reStdDev),   digits = digits, ...)))
   mat <- do.call(cbind, res)
   colnames(mat) <- names(res)
-  rownm <- names(res[[1]])  %||% ""
+  rownm <- names(res[[1]])
+  if (is.null(rownm)) rownm <- ""
   mat <- cbind(Name = rownm, mat)
   rownames(mat) <- NULL
   return(mat)

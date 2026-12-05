@@ -1,5 +1,9 @@
 library(reformulas)
 
+re_sd <- c(Intercept = 1, Days = 2)
+expect_equal(format_sdvar(re_sd)[, "Name"], names(re_sd))
+expect_equal(format_sdvar(unname(re_sd))[, "Name"], c("", ""))
+
 varcor_us <- structure(
   list(
     Subject = structure(

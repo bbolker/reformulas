@@ -3,6 +3,7 @@
 * added `get_grpvars` to extract names (or symbols) of grouping variables from a formula
 * improvements to `reOnly()` (for `lme4` structured covariances) (takes `specials` and `default.special` arguments, `default.special` defaults to NULL)
 * removed `Rdpack` dependency
+* fixed `format_sdvar()` on R versions earlier than 4.4.0 (#25)
 
 # reformulas 0.4.4 (2026-02-02)
 
