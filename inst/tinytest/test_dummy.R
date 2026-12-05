@@ -1,6 +1,5 @@
 library(reformulas)
 form1 <- y~diag(covariates|dummy)
 form2 <- y~diag(covariates|1)
-findbars_x(form1)
-findbars_x(form2) ## NULL
-## expandAllGrpVars is throwing this away?
+expect_equal(findbars_x(form1), list(quote(us(covariates | dummy))))
+expect_error(findbars_x(form2), "No grouping variables in random-effects term covariates \\| 1")

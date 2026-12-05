@@ -1,5 +1,6 @@
 # reformulas 0.4.5
 
+* report an error when an explicit random-effects term has no grouping variables (#22)
 * added `get_grpvars` to extract names (or symbols) of grouping variables from a formula
 * improvements to `reOnly()` (for `lme4` structured covariances) (takes `specials` and `default.special` arguments, `default.special` defaults to NULL)
 * removed `Rdpack` dependency
