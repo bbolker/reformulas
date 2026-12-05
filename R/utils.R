@@ -327,7 +327,12 @@ esfun <- function(x) {
     if (safe_length(x)==3) {
         ## binary operator
         if (x[[1]]==quote(`|`)) {
-            return(lapply(expandGrpVar(x[[3]]),
+            groups <- expandGrpVar(x[[3]])
+            if (!length(groups)) {
+                stop("No grouping variables in random-effects term ", deparse1(x),
+                     call. = FALSE)
+            }
+            return(lapply(groups,
                           makeOp, x=x[[2]], op=quote(`|`)))
         } else {
             return(x)
