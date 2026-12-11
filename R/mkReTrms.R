@@ -184,12 +184,23 @@ mkReTrms <- function(bars, fr, drop.unused.levels=TRUE,
 ##' @noRd
 mkBlist <- function(x,frloc, drop.unused.levels=TRUE,
                     reorder.vars=FALSE, sparse = NULL) {
-    frloc <- factorize(x,frloc)
+    grouping <- x[[3]]
+    resolved <- groupingColumns(grouping, names(frloc))
+    group_vars <- all.vars(resolved)
+    if (identical(resolved, grouping)) {
+        frloc <- factorize(group_vars, frloc)
+        group_frame <- frloc
+    } else {
+        ordinary <- intersect(group_vars, all.vars(grouping))
+        frloc <- factorize(ordinary, frloc)
+        ## Factorize cached transforms only for grouping, keeping numeric slopes.
+        group_frame <- factorize(setdiff(group_vars, ordinary), frloc)
+    }
     ## try to evaluate grouping factor within model frame ...
-    ff0 <- replaceTerm(x[[3]], quote(`:`), quote(`%i%`))
+    ff0 <- replaceTerm(resolved, quote(`:`), quote(`%i%`))
     ff <- try(eval(substitute(makeFac(fac),
                               list(fac = ff0)),
-                   frloc), silent = TRUE)
+                   group_frame), silent = TRUE)
     if (inherits(ff, "try-error")) {
         stop("couldn't evaluate grouping factor ",
              deparse1(x[[3]])," within model frame:",
@@ -239,14 +250,26 @@ makeFac <- function(x,char.only=FALSE) {
     if (!is.factor(x) && (!char.only || is.character(x))) factor(x) else x
 }
 
-factorize <- function(x,frloc,char.only=FALSE) {
+groupingColumns <- function(term, columns) {
+    if (!is.call(term)) return(term)
+    if (identical(term[[1]], quote(`:`)) || identical(term[[1]], quote(`(`))) {
+        term[-1L] <- lapply(as.list(term)[-1L], groupingColumns, columns)
+    } else {
+        ## model.frame stores transformed variables under their call names.
+        column <- deparse1(term, backtick = TRUE)
+        if (column %in% columns) return(as.name(column))
+    }
+    term
+}
+
+factorize <- function(group_vars,frloc,char.only=FALSE) {
     ## convert grouping variables to factors as necessary
     ## TODO: variables that are *not* in the data frame are
     ##  not converted -- these could still break, e.g. if someone
     ##  tries to use the : operator
     ## TODO: some sensible tests for drop.unused.levels
     ##       (not actually used, but could come in handy)
-    for (i in all.vars(RHSForm(x))) {
+    for (i in group_vars) {
         if (!is.null(curf <- frloc[[i]]))
             frloc[[i]] <- makeFac(curf,char.only)
     }

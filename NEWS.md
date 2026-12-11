@@ -1,5 +1,6 @@
 # reformulas 0.4.5
 
+* `mkReTrms()` uses transformed grouping variables stored in the model frame (#5).
 * added `get_grpvars` to extract names (or symbols) of grouping variables from a formula
 * improvements to `reOnly()` (for `lme4` structured covariances) (takes `specials` and `default.special` arguments, `default.special` defaults to NULL)
 * removed `Rdpack` dependency
