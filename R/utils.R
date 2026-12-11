@@ -418,7 +418,7 @@ findbars_x <- function(term,
       identical(head(term[[2]]), quote(`||`))
   }
   fbx <- function(term) {
-      if (is.name(term) || !is.language(term)) return(NULL)
+      if (is.name(term) || !is.language(term) || safe_length(term) < 2L) return(NULL)
       ## term has a 'special' head *and* bar operator
       
       m <- match(list(term[[1]]), lapply(specials, as.name))
@@ -601,10 +601,9 @@ splitForm <- function(formula,
         reTrmFormulas <- reTrmAddArgs <- reTrmClasses <- NULL
     }
 
-    ## nobars() will get rid of any *naked* RE terms
-    ## FIXME ... let noSpecials handle naked bar-terms if desired ?
-    ## (would adding "|" to reTrmClasses work?)
-    fixedFormula <- noSpecials(nobars(formula))
+    ## nobars() removes random-effect terms, including covariance calls with bars.
+    ## Smooth terms can be special without bars.
+    fixedFormula <- noSpecials(nobars(formula), specials = intersect(specials, "s"))
 
     list(fixedFormula  = fixedFormula,
          reTrmFormulas = reTrmFormulas,

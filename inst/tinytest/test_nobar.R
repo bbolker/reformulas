@@ -30,6 +30,14 @@ expect_equal(sf1,sf2)
 expect_equal(sf3$reTrmClasses,"diag")
 expect_equal(sf4$reTrmClasses,c("us","cs"))
 
+## A covariance function name can also be used in an ordinary fixed term.
+sf_fixed <- splitForm(Reaction ~ cs(Days) + cs(1 | Subject) + s(Days),
+                      specials = c("cs", "s"))
+expect_equal(sf_fixed$fixedFormula, Reaction ~ cs(Days))
+expect_equal(sf_fixed$reTrmClasses, c("cs", "s"))
+expect_equal(splitForm(Reaction ~ cs() + (1 | Subject))$fixedFormula,
+             Reaction ~ cs())
+
 
 ## test_that("slash terms", {
 sf5 <- splitForm(~x+y+(1|f/g)) 
