@@ -51,3 +51,33 @@ rterms_ord <- mkReTrms(findbars(form2), dd, reorder.terms = TRUE)
 rterms_noord <- mkReTrms(findbars(form2), dd, reorder.terms = FALSE)
 ## reorder elements into original formula order
 expect_equal(rterms_noord$cnms, with(rterms_ord, cnms[order(ord)]))
+
+dd <- expand.grid(z = factor(1:3), temp = 1:5)
+dd$y <- seq_len(nrow(dd))
+dd$temp_factor <- factor(dd$temp)
+dd$temp_log <- log(dd$temp)
+dd$temp_group <- factor(dd$temp_log)
+
+re_terms <- function(form) {
+    mf <- model.frame(subbars(form), data = dd)
+    mkReTrms(findbars(form), mf)
+}
+
+transformed <- re_terms(y ~ (1 | z:factor(temp)))
+precomputed <- re_terms(y ~ (1 | z:temp_factor))
+expect_equal(transformed$flist[[1L]], precomputed$flist[[1L]])
+expect_equal(transformed$Zt, precomputed$Zt)
+
+transformed <- re_terms(y ~ (0 + temp | z:factor(temp)))
+precomputed <- re_terms(y ~ (0 + temp | z:temp_factor))
+expect_equal(transformed$cnms[[1L]], precomputed$cnms[[1L]])
+expect_equal(transformed$Zt, precomputed$Zt)
+
+transformed <- re_terms(y ~ (1 | factor(temp)))
+precomputed <- re_terms(y ~ (1 | temp_factor))
+expect_equal(transformed$flist[[1L]], precomputed$flist[[1L]])
+
+transformed <- re_terms(y ~ (0 + log(temp) | z:log(temp)))
+precomputed <- re_terms(y ~ (0 + temp_log | z:temp_group))
+expect_equal(transformed$flist[[1L]], precomputed$flist[[1L]])
+expect_equal(transformed$Zt, precomputed$Zt)
