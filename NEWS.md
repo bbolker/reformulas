@@ -2,6 +2,7 @@
 
 * added `get_grpvars` to extract names (or symbols) of grouping variables from a formula
 * improvements to `reOnly()` (for `lme4` structured covariances) (takes `specials` and `default.special` arguments, `default.special` defaults to NULL)
+* `splitForm()` preserves fixed-effect calls that share a name with a covariance special, such as `cs(Days)` (#18)
 * removed `Rdpack` dependency
 
 # reformulas 0.4.4 (2026-02-02)
